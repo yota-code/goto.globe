@@ -108,15 +108,6 @@ def _(R, mo, np, plt, t_z, z1_of_t, z2_of_t):
 
 
 @app.cell
-def _(R, t_x, t_z):
-    t_x_val = R(t_x)
-    t_z_val = R(t_z)
-
-    print(t_x_val, t_z_val)
-    return t_x_val, t_z_val
-
-
-@app.cell
 def _(sympy, x, x1_of_x, z1_of_t):
     z1_of_x = sympy.Lambda(x, z1_of_t(x1_of_x(x)))
     z1_of_x
@@ -124,27 +115,13 @@ def _(sympy, x, x1_of_x, z1_of_t):
 
 
 @app.cell
-def _(
-    R,
-    sympy,
-    t_x,
-    t_x_val,
-    t_z,
-    t_z_val,
-    x,
-    x1_of_t,
-    x1_of_x,
-    x2_of_x,
-    z1_of_t,
-    z2_of_t,
-):
-    if t_x_val < t_z_val:
-        # on met plus longtemps pour atteindre la Vzmax que la Vy
+def _(R, sympy, t_x, t_z, x, x1_of_t, x1_of_x, z1_of_t, z2_of_t):
+    if R(t_x) < R(t_z):
+        # on met plus longtemps pour atteindre la Vzmax que de ralentir à la Vy
         x1 = R(x1_of_t(t_x))
         x2 = R(x1_of_t(t_z))
     
         z2_of_x = sympy.Lambda(x, z1_of_t(x1_of_x(x)))
-
     else:
         # on met plus longtemps pour ralentir jusqu'à la Vy, que pour atteindre la Vzmax.
         x1 = R(x1_of_t(t_z))
@@ -152,9 +129,15 @@ def _(
     
         z2_of_x = sympy.Lambda(x, z2_of_t(x1_of_x(x)))
 
-    z3_of_x = sympy.Lambda(x, z2_of_t(x2_of_x(x)))
+    z2_of_x
+    return x1, x2, z2_of_x
 
-    return x1, x2, z2_of_x, z3_of_x
+
+@app.cell
+def _(sympy, x, x2_of_x, z2_of_t):
+    z3_of_x = sympy.Lambda(x, z2_of_t(x2_of_x(x)))
+    z3_of_x
+    return (z3_of_x,)
 
 
 @app.cell
@@ -166,7 +149,6 @@ def _(R, mo, np, plt, x1, x2, z1_of_x, z2_of_x, z3_of_x):
     _z2_arr = [R(z2_of_x(u)) for u in _x2_arr]
     _x3_arr = np.linspace(x2, x2 *1.3, 32)
     _z3_arr = [R(z3_of_x(u)) for u in _x3_arr]
-
 
     _ax.plot(_x1_arr, _z1_arr)
     _ax.plot(_x2_arr, _z2_arr)
